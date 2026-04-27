@@ -217,3 +217,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 /CLAUDE.md
+
+# Dados brutos e processados — não versionados
+data/raw/
+data/processed/
