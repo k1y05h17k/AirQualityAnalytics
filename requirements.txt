@@ -1,0 +1,22 @@
+# =============================================================================
+# requirements.txt — Dependências Python do ambiente de Data Analytics
+#
+# Versões fixadas com >= para reprodutibilidade controlada:
+#   - garante versão mínima testada
+#   - permite atualizações de patch/minor sem quebrar o ambiente
+#
+# Para fixar versões exatas (máxima reprodutibilidade):
+#   Execute: pip freeze > requirements.lock
+# =============================================================================
+
+# ── Núcleo de análise de dados ───────────────────────────────────────────────
+pandas>=2.1.0          # manipulação e análise de dados tabulares
+numpy>=1.26.0          # computação numérica e arrays multidimensionais
+
+# ── Visualização ─────────────────────────────────────────────────────────────
+matplotlib>=3.8.0      # gráficos estáticos, base para seaborn
+seaborn>=0.13.0        # visualizações estatísticas de alto nível (usa matplotlib)
+
+# ── Interface de desenvolvimento ─────────────────────────────────────────────
+jupyterlab>=4.1.0      # IDE web para notebooks (substitui Jupyter Notebook clássico)
+ipywidgets>=8.1.0      # widgets interativos nos notebooks (sliders, dropdowns, etc.)

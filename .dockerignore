@@ -1,0 +1,52 @@
+# =============================================================================
+# .dockerignore — Exclui arquivos desnecessários do build context
+#
+# O build context é o que o Docker daemon recebe antes de executar o Dockerfile.
+# Excluir arquivos grandes ou sensíveis reduz o tempo de build e o tamanho
+# da imagem final.
+# =============================================================================
+
+# ── Controle de versão ───────────────────────────────────────────────────────
+.git
+.gitignore
+.gitattributes
+
+# ── Dados e notebooks (não devem ser copiados para a imagem — usamos volumes) ─
+data/
+notebooks/
+
+# ── Cache e arquivos temporários Python ──────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── Ambientes virtuais locais ─────────────────────────────────────────────────
+.venv/
+venv/
+env/
+.env
+
+# ── IDEs e editores ───────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Documentação ─────────────────────────────────────────────────────────────
+*.md
+docs/
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Arquivos de configuração local ───────────────────────────────────────────
+.env*
+*.local
