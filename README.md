@@ -1,128 +1,78 @@
-# 📊 Análise e Visualização de Dados de Qualidade do Ar
+# AirQualityAnalytics
 
-Desenvolva uma análise e visualização de dados utilizando um conjunto de dados público, empregando **Python**.
-
----
-
-## 🌎 Conjunto de Dados
-
-Utilize o conjunto de dados de qualidade do ar de uma cidade disponível no portal oficial:
-
-🔗 https://aqs.epa.gov/aqsweb/airdata/download_files.html
-
-- Escolha o arquivo: **"Daily Summary Data"**
-- Selecione um **ano específico** para análise
+Análise exploratória e visual de dados públicos de qualidade do ar (Monóxido de Carbono — CO), com dados diários do portal EPA AQS para o ano de 2023.
 
 ---
 
-## 🛠️ Atividades
+## Dataset
 
-### 1. Configuração do Ambiente
+| Campo     | Valor                              |
+|-----------|------------------------------------|
+| Fonte     | EPA AQS Daily Summary Data         |
+| Poluente  | Carbon Monoxide — código 42101     |
+| Ano       | 2023                               |
+| Registros | 161.135 (brutos) → 153.281 (limpos)|
 
-- Instale e configure o **Jupyter Notebook**
-- Certifique-se de que as bibliotecas abaixo estão instaladas:
-  - `pandas`
-  - `numpy`
-  - `matplotlib`
-  - `seaborn`
-
----
-
-### 2. Carregamento e Tratamento dos Dados
-
-- Utilize o **pandas** para carregar os dados em um `DataFrame`
-- Realize limpeza inicial:
-  - Remover ou tratar valores faltantes
-  - Corrigir tipos de dados quando necessário
+Para reproduzir a análise, baixe o arquivo `daily_42101_2023.csv` na seção *Daily Summary Data* do portal EPA e salve em `data/raw/`.
 
 ---
 
-### 3. Exploração e Análise dos Dados
+## Stack
 
-- Utilize funções do Python e pandas para:
-  - Visualizar as primeiras linhas (`head`)
-  - Verificar tipos de dados (`info`)
-  - Analisar estatísticas básicas (`describe`)
-
-- Realize análise estatística descritiva:
-  - Média
-  - Mediana
-  - Desvio padrão
-  - Quartis
+Python 3.11 · pandas · numpy · matplotlib · seaborn · JupyterLab — containerizado via Docker.
 
 ---
 
-### 4. Visualização de Dados
+## Estrutura
 
-- Utilize bibliotecas:
-  - `matplotlib`
-  - `seaborn`
-
-- Crie gráficos que mostrem:
-  - Tendências da qualidade do ar ao longo do tempo
-  - Comparações entre diferentes poluentes
-  - Outras análises relevantes
-
----
-
-### 5. Interpretação e Conclusão
-
-- Interprete os gráficos e análises
-- Identifique padrões e tendências
-- Documente conclusões de forma:
-  - Clara
-  - Objetiva
-  - Concisa
+```
+AirQualityAnalytics/
+├── data/
+│   ├── raw/               # CSV bruto do EPA (não versionado)
+│   └── processed/         # CSV limpo gerado pelo notebook (não versionado)
+├── docker/
+│   └── Dockerfile
+├── notebooks/
+│   └── 01_air_quality_analysis.ipynb
+├── docker-compose.yml
+└── requirements.txt
+```
 
 ---
 
-## 📌 Critérios de Avaliação
+## Como executar
 
-### 🧠 Qualidade e Organização do Script (1.5 pt)
+Requisito: Docker e Docker Compose instalados.
 
-- Clareza e estrutura do código
-- Legibilidade
-- Uso de comentários
-- Boas práticas de nomenclatura
-- Organização lógica
+```bash
+# Primeira execução (build da imagem)
+docker-compose up --build
 
----
+# Execuções subsequentes
+docker-compose up -d
+```
 
-### 📊 Uso da Biblioteca Pandas (1.5 pt)
+Acesse **http://localhost:8888** com o token `datalab`.
 
-- Eficiência na limpeza dos dados
-- Tratamento de valores faltantes
-- Correção de tipos de dados
-
----
-
-### 📈 Exploração e Análise Estatística (1.5 pt)
-
-- Uso correto de funções do pandas
-- Aplicação adequada de estatística descritiva
+```bash
+docker-compose down      # parar (volumes preservados)
+docker-compose down -v   # parar e remover volumes (destrutivo)
+```
 
 ---
 
-### 📉 Visualização de Dados (1.5 pt)
+## Notebook
 
-- Uso eficaz de:
-  - `matplotlib`
-  - `seaborn`
-- Clareza e relevância dos gráficos
+`notebooks/01_air_quality_analysis.ipynb`
 
----
+| Seção | Conteúdo |
+|-------|----------|
+| 1 | Imports e constantes |
+| 2 | Aquisição dos dados |
+| 3 | Carregamento e inspeção inicial |
+| 4 | Limpeza e tratamento (valores negativos, duplicatas, outliers IQR) |
+| 5 | Análise estatística descritiva |
+| 6 | Visualizações — série temporal, histograma + KDE, boxplot mensal, boxplot por estado, heatmap de correlação |
+| 7 | Interpretação e conclusão |
 
-### 🧾 Interpretação e Documentação (4 pt)
-
-- Capacidade de interpretação dos resultados
-- Clareza na explicação das conclusões
-- Organização da documentação
-
----
-
-## 📦 Entrega
-
-- Um **script em Python (Jupyter Notebook - .ipynb)** contendo:
-  - Todo o código desenvolvido
-  - Estrutura organizada
-  - Comentários explicativos
+Execute `Kernel > Restart & Run All` para reproduzir toda a análise do zero.

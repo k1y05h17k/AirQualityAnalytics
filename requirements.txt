@@ -19,4 +19,3 @@ seaborn>=0.13.0        # visualizações estatísticas de alto nível (usa matpl
 
 # ── Interface de desenvolvimento ─────────────────────────────────────────────
 jupyterlab>=4.1.0      # IDE web para notebooks (substitui Jupyter Notebook clássico)
-ipywidgets>=8.1.0      # widgets interativos nos notebooks (sliders, dropdowns, etc.)

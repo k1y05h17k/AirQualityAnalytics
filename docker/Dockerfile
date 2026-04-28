@@ -67,7 +67,9 @@ RUN pip install --upgrade pip --no-cache-dir \
 # ---------------------------------------------------------------------------
 RUN mkdir -p /home/jupyter/workspace/notebooks \
              /home/jupyter/workspace/data \
-    && chown -R jupyter:jupyter /home/jupyter/workspace
+             /home/jupyter/.jupyter \
+    && chown -R jupyter:jupyter /home/jupyter/workspace \
+                                /home/jupyter/.jupyter
 
 # ---------------------------------------------------------------------------
 # 8. Troca para usuário não-root

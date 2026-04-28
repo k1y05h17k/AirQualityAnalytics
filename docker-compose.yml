@@ -9,7 +9,8 @@
 #   docker-compose down              # parar (dados persistem nos volumes)
 #   docker-compose down -v           # parar E apagar volumes (destrutivo!)
 #
-# Acesso: http://localhost:8888  |  token: datalab
+# Configuração: copie .env.example para .env e ajuste os valores antes de subir
+# Acesso: http://localhost:${JUPYTER_PORT}  |  token: definido em .env
 # =============================================================================
 
 services:
@@ -25,28 +26,25 @@ services:
     container_name: analytics-jupyter
 
     # -------------------------------------------------------------------------
-    # Porta: host 8888 → container 8888
+    # Variáveis de ambiente carregadas do arquivo .env
+    # Copie .env.example → .env e defina os valores antes de subir o ambiente
     # -------------------------------------------------------------------------
-    ports:
-      - "8888:8888"
+    env_file:
+      - .env
 
     # -------------------------------------------------------------------------
-    # Variáveis de ambiente
-    # Sobrescrevem os valores default definidos no Dockerfile
-    # Para usar um arquivo .env: adicione env_file: [.env]
+    # Porta: host ${JUPYTER_PORT} → container ${JUPYTER_PORT}
     # -------------------------------------------------------------------------
-    environment:
-      - JUPYTER_TOKEN=datalab        # token de acesso ao JupyterLab
-      - JUPYTER_PORT=8888
-      - TZ=America/Sao_Paulo
+    ports:
+      - "${JUPYTER_PORT}:${JUPYTER_PORT}"
 
     # -------------------------------------------------------------------------
     # Volumes
     #
-    # 1. bind mount  ./notebooks → /home/jupyter/workspace/notebooks
+    # 1. bind mount  ./notebooks → workspace/notebooks
     #    Edições feitas no Jupyter aparecem imediatamente no host e vice-versa
     #
-    # 2. bind mount  ./data → /home/jupyter/workspace/data
+    # 2. bind mount  ./data → workspace/data
     #    Datasets lidos/escritos no container persistem no host
     #
     # 3. volume nomeado jupyter_config
@@ -54,9 +52,9 @@ services:
     #    mesmo após docker-compose down
     # -------------------------------------------------------------------------
     volumes:
-      - ./notebooks:/home/jupyter/workspace/notebooks   # notebooks editáveis
-      - ./data:/home/jupyter/workspace/data             # datasets persistentes
-      - jupyter_config:/home/jupyter/.jupyter           # config do JupyterLab
+      - ./notebooks:/home/jupyter/workspace/notebooks
+      - ./data:/home/jupyter/workspace/data
+      - jupyter_config:/home/jupyter/.jupyter
 
     # -------------------------------------------------------------------------
     # Política de restart: reinicia automaticamente em caso de falha,
@@ -65,11 +63,12 @@ services:
     restart: unless-stopped
 
     # -------------------------------------------------------------------------
-    # Healthcheck (redundante ao do Dockerfile, mas torna visível no compose ps)
+    # Healthcheck — usa CMD-SHELL para interpolar variáveis de ambiente
     # -------------------------------------------------------------------------
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8888/api",
-             "-H", "Authorization: token datalab"]
+      test: >
+        CMD-SHELL curl -f http://localhost:${JUPYTER_PORT}/api
+        -H "Authorization: token ${JUPYTER_TOKEN}" || exit 1
       interval: 30s
       timeout: 10s
       retries: 3
@@ -77,7 +76,6 @@ services:
 
 # =============================================================================
 # Volumes nomeados
-# Gerenciados pelo Docker — não dependem de caminho absoluto no host
 # =============================================================================
 volumes:
   jupyter_config:
