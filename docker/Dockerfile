@@ -6,23 +6,20 @@
 FROM python:3.11-slim
 
 # ---------------------------------------------------------------------------
-# 1. Metadados
+# 1. Metadados (OCI spec)
 # ---------------------------------------------------------------------------
 LABEL maintainer="datalab" \
       description="Ambiente JupyterLab para análise de dados" \
-      python.version="3.11"
+      org.opencontainers.image.version="3.11"
 
 # ---------------------------------------------------------------------------
-# 2. Variáveis de ambiente
-#    - PYTHONDONTWRITEBYTECODE: evita arquivos .pyc no container
-#    - PYTHONUNBUFFERED: logs em tempo real no stdout
-#    - TZ: timezone configurável via docker-compose
+# 2. Variáveis de ambiente de build
+#    JUPYTER_TOKEN e JUPYTER_PORT não têm padrão aqui — devem ser
+#    fornecidos em runtime via .env (docker-compose env_file)
 # ---------------------------------------------------------------------------
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    TZ=America/Sao_Paulo \
-    JUPYTER_TOKEN=datalab \
-    JUPYTER_PORT=8888
+    TZ=America/Sao_Paulo
 
 # ---------------------------------------------------------------------------
 # 3. Dependências de sistema (em uma única camada para minimizar layers)
@@ -58,8 +55,7 @@ WORKDIR /home/jupyter/workspace
 # ---------------------------------------------------------------------------
 COPY requirements.txt .
 
-RUN pip install --upgrade pip --no-cache-dir \
-    && pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 # ---------------------------------------------------------------------------
 # 7. Ajuste de permissões
@@ -77,13 +73,13 @@ RUN mkdir -p /home/jupyter/workspace/notebooks \
 USER jupyter
 
 # ---------------------------------------------------------------------------
-# 9. Porta exposta
+# 9. Porta exposta (fixa — configurada via JUPYTER_PORT em runtime)
 # ---------------------------------------------------------------------------
 EXPOSE 8888
 
 # ---------------------------------------------------------------------------
 # 10. Healthcheck
-#     Verifica se o servidor Jupyter responde em até 30s
+#     Verifica se o servidor Jupyter responde ao token configurado
 # ---------------------------------------------------------------------------
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
     CMD curl -f http://localhost:${JUPYTER_PORT}/api \
@@ -93,12 +89,12 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
 # 11. Comando de inicialização
 #     --no-browser: container não tem display
 #     --ip=0.0.0.0: aceita conexões externas ao container
-#     --notebook-dir: diretório raiz do JupyterLab
+#     --ServerApp.token: namespace correto no JupyterLab 4.x
 # ---------------------------------------------------------------------------
 CMD ["sh", "-c", \
      "jupyter lab \
       --no-browser \
       --ip=0.0.0.0 \
       --port=${JUPYTER_PORT} \
-      --NotebookApp.token=${JUPYTER_TOKEN} \
+      --ServerApp.token=${JUPYTER_TOKEN} \
       --notebook-dir=/home/jupyter/workspace/notebooks"]
